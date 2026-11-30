@@ -3179,6 +3179,12 @@ function buildTrayTemplate() {
   return [
     { label: versionLabel, enabled: false },
     {
+      label: 'Ultra Desk 받기',
+      click: () => void shell.openExternal('https://github.com/HwigwanJi/nost/releases/tag/ultra-desk-windows').catch(() => {
+        void dialog.showErrorBox('Ultra Desk', '브라우저에서 Ultra Desk 다운로드 페이지를 열 수 없습니다.');
+      }),
+    },
+    {
       label: '업데이트 확인',
       click: async () => {
         // v1.3.50 — downloaded 상태에선 별도 메뉴 항목 ('🆕 v... 준비됨')
