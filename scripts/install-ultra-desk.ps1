@@ -74,13 +74,17 @@ if ($DownloadOnly -or !$installCurrent -or $installedVersion -lt $releaseVersion
 }
 
 if ($StartWithWindows) {
-    $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    $run = 'Software\Microsoft\Windows\CurrentVersion\Run'
     $command = '"' + $exe + '" --tray'
     if ($command.Length -gt 260) { throw 'The installed path is too long for Windows startup.' }
-    New-Item -Path $run -Force | Out-Null
-    New-ItemProperty -LiteralPath $run -Name UltraDesk -PropertyType String -Value $command -Force | Out-Null
-    if ((Get-ItemPropertyValue -LiteralPath $run -Name UltraDesk) -cne $command) {
-        throw 'Windows did not retain the login registration.'
+    $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($run)
+    try {
+        $key.SetValue('UltraDesk', $command, [Microsoft.Win32.RegistryValueKind]::String)
+        if ($key.GetValue('UltraDesk') -cne $command) {
+            throw 'Windows did not retain the login registration.'
+        }
+    } finally {
+        $key.Dispose()
     }
     $approvalKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
     $approval = (Get-ItemProperty -LiteralPath $approvalKey -Name UltraDesk -ErrorAction SilentlyContinue).UltraDesk
